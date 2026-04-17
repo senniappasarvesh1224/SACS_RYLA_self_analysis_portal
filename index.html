@@ -1,0 +1,546 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--p:#7F77DD;--pl:#EEEDFE;--pd:#3C3489;--t:#1D9E75;--tl:#E1F5EE;--td:#085041;--a:#EF9F27;--al:#FAEEDA;--ad:#854F0B;--r:#E24B4A;--rl:#FCEBEB;--c1:var(--color-background-primary);--c2:var(--color-background-secondary);--border:0.5px solid var(--color-border-tertiary);--rad:var(--border-radius-lg)}
+body{font-family:var(--font-sans);color:var(--color-text-primary)}
+.app{max-width:420px;margin:0 auto;min-height:600px;display:flex;flex-direction:column}
+.screen{display:none;flex-direction:column;flex:1;animation:fadeIn .3s ease}
+.screen.active{display:flex}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.phone-wrap{background:var(--c2);border-radius:var(--border-radius-xl);padding:1.5rem 1rem;min-height:580px;display:flex;flex-direction:column;border:var(--border)}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem}
+.step-label{font-size:12px;color:var(--color-text-secondary);font-weight:500}
+.badge{font-size:11px;padding:3px 10px;border-radius:20px;font-weight:500}
+.badge-purple{background:var(--pl);color:var(--pd)}
+.badge-teal{background:var(--tl);color:var(--td)}
+.badge-amber{background:var(--al);color:var(--ad)}
+
+.progress-track{height:4px;background:var(--color-border-tertiary);border-radius:4px;margin-bottom:1.5rem;overflow:hidden}
+.progress-fill{height:100%;border-radius:4px;background:var(--p);transition:width .4s ease}
+
+.card{background:var(--c1);border-radius:var(--rad);border:var(--border);padding:1.25rem}
+.card+.card{margin-top:.75rem}
+
+h2.q{font-size:18px;font-weight:500;line-height:1.5;color:var(--color-text-primary);margin-bottom:1rem}
+p.sub{font-size:13px;color:var(--color-text-secondary);margin-bottom:1rem;line-height:1.6}
+
+textarea,input[type=text]{width:100%;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:.625rem .75rem;font-size:15px;font-family:var(--font-sans);background:var(--c2);color:var(--color-text-primary);resize:none;outline:none}
+textarea:focus,input[type=text]:focus{border-color:var(--p);box-shadow:0 0 0 2px rgba(127,119,221,.15)}
+textarea{min-height:90px}
+
+.btn{width:100%;padding:.75rem;border-radius:var(--border-radius-md);font-size:15px;font-weight:500;cursor:pointer;transition:all .15s;border:none;font-family:var(--font-sans)}
+.btn-primary{background:var(--p);color:#fff}
+.btn-primary:hover{background:var(--pd)}
+.btn-secondary{background:transparent;color:var(--p);border:0.5px solid var(--p)}
+.btn-sm{padding:.5rem .875rem;font-size:13px;width:auto;border-radius:20px}
+.btn-row{display:flex;gap:.625rem;margin-top:.75rem}
+
+.feeling-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}
+.feeling-btn{padding:.375rem .875rem;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:var(--c2);cursor:pointer;font-size:14px;color:var(--color-text-secondary);transition:all .15s;font-family:var(--font-sans)}
+.feeling-btn.selected{background:var(--pl);border-color:var(--p);color:var(--pd)}
+
+.summary-row{display:flex;justify-content:space-between;align-items:center;padding:.5rem 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.summary-row:last-child{border-bottom:none}
+.summary-label{font-size:13px;color:var(--color-text-secondary)}
+.summary-val{font-size:13px;color:var(--color-text-primary);font-weight:500;max-width:60%;text-align:right}
+
+.idea-chip{display:inline-flex;align-items:center;gap:6px;background:var(--pl);color:var(--pd);border-radius:20px;padding:.3rem .75rem;font-size:13px;margin:.25rem;font-weight:500}
+.idea-chip .del{cursor:pointer;color:var(--p);font-size:16px;line-height:1}
+.idea-chips{min-height:44px;margin:.75rem 0}
+
+.choice-btn{width:100%;padding:.75rem;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--c2);text-align:left;cursor:pointer;font-size:14px;font-family:var(--font-sans);color:var(--color-text-primary);margin-bottom:.5rem;transition:all .15s}
+.choice-btn.selected{background:var(--pl);border-color:var(--p);color:var(--pd)}
+.choice-btn:hover{background:var(--c2);border-color:var(--color-border-primary)}
+
+.check-item{display:flex;align-items:center;gap:.75rem;padding:.625rem 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.check-item:last-child{border-bottom:none}
+.checkbox{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--color-border-secondary);cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.checkbox.checked{background:var(--t);border-color:var(--td)}
+.check-tick{width:10px;height:6px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translateY(-1px);display:none}
+.checkbox.checked .check-tick{display:block}
+.check-text{font-size:14px;color:var(--color-text-primary)}
+
+.landing-hero{text-align:center;padding:2rem 0 1rem}
+.logo-circle{width:72px;height:72px;border-radius:50%;background:var(--pl);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;border:2px solid var(--p)}
+.logo-inner{width:36px;height:36px;border-radius:50%;background:var(--p)}
+.hero-title{font-size:26px;font-weight:500;color:var(--color-text-primary);margin-bottom:.5rem}
+.hero-sub{font-size:14px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:.5rem}
+.hero-tamil{font-size:13px;color:var(--p);font-weight:500;margin-bottom:1.5rem}
+
+.step-dots{display:flex;gap:6px;justify-content:center;margin-top:1rem}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--color-border-secondary)}
+.dot.active{background:var(--p);width:20px;border-radius:4px}
+
+.report-section{margin-bottom:.75rem}
+.report-key{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.04em;color:var(--color-text-secondary);margin-bottom:.25rem}
+.report-val{font-size:14px;color:var(--color-text-primary);line-height:1.5}
+
+.why-chain{margin:.75rem 0}
+.why-item{display:flex;gap:.625rem;margin-bottom:.625rem;align-items:flex-start}
+.why-num{width:22px;height:22px;border-radius:50%;background:var(--pl);color:var(--pd);font-size:11px;font-weight:500;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.why-text{font-size:14px;color:var(--color-text-secondary)}
+
+.dash-row{display:flex;gap:.5rem;margin-bottom:.5rem}
+.dash-step{flex:1;background:var(--c1);border:var(--border);border-radius:var(--border-radius-md);padding:.625rem;text-align:center}
+.dash-step-name{font-size:11px;color:var(--color-text-secondary);margin-bottom:.25rem}
+.dash-status{font-size:16px}
+
+.spacer{flex:1}
+.mt-auto{margin-top:auto}
+.mt1{margin-top:.75rem}
+.mt2{margin-top:1.25rem}
+.mb1{margin-bottom:.75rem}
+</style>
+
+<h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">SACS RYLA Self Analysis Portal – Design Your Life app prototype</h2>
+
+<div class="app">
+<div class="phone-wrap">
+
+<div id="s-landing" class="screen active">
+  <div class="landing-hero">
+    <div class="logo-circle"><div class="logo-inner"></div></div>
+    <div class="hero-title">Design Your Life</div>
+    <div class="hero-sub">SACS RYLA — Self Analysis Portal</div>
+    <div class="hero-tamil">"Unnai purinjuko… improve panniko"</div>
+  </div>
+  <div class="card" style="text-align:center">
+    <p class="sub">A 5-step design thinking journey to understand yourself and take action — one screen at a time.</p>
+    <button class="btn btn-primary" onclick="goTo('s-login')">Start now</button>
+    <div class="mt1">
+      <button class="btn btn-secondary" onclick="goTo('s-dashboard')" style="margin-top:.5rem">Continue journey</button>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <div class="step-dots">
+    <div class="dot active"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+  </div>
+</div>
+
+<div id="s-login" class="screen">
+  <div class="topbar"><span class="step-label">Getting started</span></div>
+  <h2 class="q" style="margin-bottom:.5rem">Let's begin with you</h2>
+  <p class="sub">Ungaloda details podunga — simple ah</p>
+  <div class="card">
+    <p class="sub" style="margin-bottom:.5rem">Your name</p>
+    <input type="text" id="inp-name" placeholder="Unga peru..." style="margin-bottom:.875rem">
+    <p class="sub" style="margin-bottom:.5rem">College</p>
+    <input type="text" id="inp-college" placeholder="College peru...">
+  </div>
+  <div class="spacer"></div>
+  <button class="btn btn-primary mt-auto" onclick="saveLogin()" style="margin-top:1rem">Begin my journey →</button>
+</div>
+
+<div id="s-dashboard" class="screen">
+  <div class="topbar">
+    <span class="step-label" id="dash-name">Hey there!</span>
+    <span class="badge badge-purple" id="dash-badge">Self Explorer</span>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="dash-progress" style="width:20%"></div></div>
+  <div class="card mb1">
+    <p class="sub" style="margin-bottom:.75rem;font-weight:500;color:var(--color-text-primary)">Your journey so far</p>
+    <div class="dash-row">
+      <div class="dash-step"><div class="dash-step-name">Empathize</div><div class="dash-status" id="ds1">⏳</div></div>
+      <div class="dash-step"><div class="dash-step-name">Define</div><div class="dash-status" id="ds2">⏳</div></div>
+      <div class="dash-step"><div class="dash-step-name">Ideate</div><div class="dash-status" id="ds3">⏳</div></div>
+    </div>
+    <div class="dash-row" style="margin-top:.5rem">
+      <div class="dash-step"><div class="dash-step-name">Prototype</div><div class="dash-status" id="ds4">⏳</div></div>
+      <div class="dash-step"><div class="dash-step-name">Test</div><div class="dash-status" id="ds5">⏳</div></div>
+      <div class="dash-step" style="border:none;background:transparent"></div>
+    </div>
+  </div>
+  <button class="btn btn-primary" onclick="continueJourney()">Continue →</button>
+</div>
+
+<div id="s-emp1" class="screen">
+  <div class="topbar"><span class="step-label">Step 1 of 5 — Empathize</span><span class="badge badge-purple">Unnai purinjuko</span></div>
+  <div class="progress-track"><div class="progress-fill" style="width:10%"></div></div>
+  <h2 class="q">Unakku romba happy feel aagura moment eppo?</h2>
+  <p class="sub">A moment, activity, or place — anything that genuinely makes you feel alive.</p>
+  <div class="feeling-row">
+    <button class="feeling-btn" onclick="toggleFeel(this)">Family time</button>
+    <button class="feeling-btn" onclick="toggleFeel(this)">Winning</button>
+    <button class="feeling-btn" onclick="toggleFeel(this)">Creating</button>
+    <button class="feeling-btn" onclick="toggleFeel(this)">Helping others</button>
+    <button class="feeling-btn" onclick="toggleFeel(this)">Learning</button>
+    <button class="feeling-btn" onclick="toggleFeel(this)">Sports</button>
+  </div>
+  <textarea id="emp-happy" placeholder="Or write your own..."></textarea>
+  <div class="spacer"></div>
+  <button class="btn btn-primary mt-auto" onclick="goTo('s-emp2')" style="margin-top:1rem">Next →</button>
+</div>
+
+<div id="s-emp2" class="screen">
+  <div class="topbar"><span class="step-label">Step 1 of 5 — Empathize</span></div>
+  <div class="progress-track"><div class="progress-fill" style="width:18%"></div></div>
+  <h2 class="q">Unakku stress varra situation enna?</h2>
+  <p class="sub">What drains your energy or makes you feel overwhelmed?</p>
+  <div class="feeling-row">
+    <button class="feeling-btn" onclick="toggleFeel(this)">Exams</button>
+    <button class="feeling-btn" onclick="toggleFeel(this)">Comparison</button>
+    <button class="feeling-btn" onclick="toggleFeel(this)">Time pressure</button>
+    <button class="feeling-btn" onclick="toggleFeel(this)">Expectations</button>
+    <button class="feeling-btn" onclick="toggleFeel(this)">Uncertainty</button>
+  </div>
+  <textarea id="emp-stress" placeholder="Ungal situation..."></textarea>
+  <div class="spacer"></div>
+  <button class="btn btn-primary mt-auto" onclick="goTo('s-emp3')" style="margin-top:1rem">Next →</button>
+</div>
+
+<div id="s-emp3" class="screen">
+  <div class="topbar"><span class="step-label">Step 1 of 5 — Empathize</span></div>
+  <div class="progress-track"><div class="progress-fill" style="width:26%"></div></div>
+  <h2 class="q">Unakku bayam enna?</h2>
+  <p class="sub">Something you avoid or worry about — no judgment here.</p>
+  <div class="feeling-row">
+    <button class="feeling-btn" onclick="toggleFeel(this)">Failure</button>
+    <button class="feeling-btn" onclick="toggleFeel(this)">Rejection</button>
+    <button class="feeling-btn" onclick="toggleFeel(this)">Public speaking</button>
+    <button class="feeling-btn" onclick="toggleFeel(this)">Future</button>
+    <button class="feeling-btn" onclick="toggleFeel(this)">Loneliness</button>
+  </div>
+  <textarea id="emp-fear" placeholder="Ungal bayam..."></textarea>
+  <div class="spacer"></div>
+  <button class="btn btn-primary mt-auto" onclick="empSummary()" style="margin-top:1rem">See my feelings →</button>
+</div>
+
+<div id="s-emp4" class="screen">
+  <div class="topbar"><span class="step-label">Step 1 complete</span><span class="badge badge-teal">Self Explorer unlocked!</span></div>
+  <div class="progress-track"><div class="progress-fill" style="width:34%"></div></div>
+  <h2 class="q">Idhu than un feelings pattern</h2>
+  <div class="card">
+    <div class="summary-row"><span class="summary-label">Joy comes from</span><span class="summary-val" id="sum-happy">—</span></div>
+    <div class="summary-row"><span class="summary-label">Stress trigger</span><span class="summary-val" id="sum-stress">—</span></div>
+    <div class="summary-row"><span class="summary-label">Hidden fear</span><span class="summary-val" id="sum-fear">—</span></div>
+  </div>
+  <p class="sub mt1" style="font-style:italic">"Ungalai purinjukorathu — idhu first step."</p>
+  <div class="spacer"></div>
+  <button class="btn btn-primary mt-auto" onclick="goStep('s-def1',2)" style="margin-top:1rem">Step 2: Define your problem →</button>
+</div>
+
+<div id="s-def1" class="screen">
+  <div class="topbar"><span class="step-label">Step 2 of 5 — Define</span><span class="badge badge-purple">Un problem enna?</span></div>
+  <div class="progress-track"><div class="progress-fill" style="width:42%"></div></div>
+  <h2 class="q">Un biggest problem enna right now?</h2>
+  <p class="sub">Don't overthink — write the first thing that comes to mind.</p>
+  <textarea id="def-p0" placeholder="Ex: I can't focus on studies..."></textarea>
+  <div class="spacer"></div>
+  <button class="btn btn-primary mt-auto" onclick="goTo('s-def2')" style="margin-top:1rem">Next: Why? →</button>
+</div>
+
+<div id="s-def2" class="screen">
+  <div class="topbar"><span class="step-label">Step 2 of 5 — Define (5 Whys)</span></div>
+  <div class="progress-track"><div class="progress-fill" style="width:50%"></div></div>
+  <h2 class="q">Enna aana… "Why?" <span style="color:var(--color-text-secondary);font-size:14px">(3 times)</span></h2>
+  <p class="sub">Drill deeper to find the real root cause.</p>
+  <div class="why-chain">
+    <div class="why-item"><div class="why-num">W1</div><textarea id="def-w1" placeholder="Why is this a problem?" style="min-height:60px"></textarea></div>
+    <div class="why-item"><div class="why-num">W2</div><textarea id="def-w2" placeholder="And why is that?" style="min-height:60px"></textarea></div>
+    <div class="why-item"><div class="why-num">W3</div><textarea id="def-w3" placeholder="And why does that happen?" style="min-height:60px"></textarea></div>
+  </div>
+  <div class="spacer"></div>
+  <button class="btn btn-primary mt-auto" onclick="defineStatement()" style="margin-top:.5rem">Generate my problem statement →</button>
+</div>
+
+<div id="s-def3" class="screen">
+  <div class="topbar"><span class="step-label">Step 2 complete</span></div>
+  <div class="progress-track"><div class="progress-fill" style="width:54%"></div></div>
+  <h2 class="q">Un problem statement</h2>
+  <div class="card" style="background:var(--pl);border-color:var(--p)">
+    <p style="font-size:13px;color:var(--pd);margin-bottom:.5rem;font-weight:500">Naan struggle panren because…</p>
+    <p style="font-size:15px;color:var(--pd);line-height:1.6" id="def-statement">—</p>
+  </div>
+  <p class="sub mt1">Idha clarity a purinjukarom — now let's fix it.</p>
+  <div class="spacer"></div>
+  <button class="btn btn-primary mt-auto" onclick="goStep('s-ide1',3)" style="margin-top:1rem">Step 3: Ideate →</button>
+</div>
+
+<div id="s-ide1" class="screen">
+  <div class="topbar"><span class="step-label">Step 3 of 5 — Ideate</span><span class="badge badge-amber">Options create pannu</span></div>
+  <div class="progress-track"><div class="progress-fill" style="width:62%"></div></div>
+  <h2 class="q">Indha problem-ku enna panna mudiyum?</h2>
+  <p class="sub">No idea is too small. Add as many as you want.</p>
+  <div class="idea-chips" id="idea-chips"></div>
+  <div style="display:flex;gap:.5rem">
+    <input type="text" id="idea-inp" placeholder="Type an idea..." style="flex:1">
+    <button class="btn btn-secondary btn-sm" onclick="addIdea()">+ Add</button>
+  </div>
+  <div class="spacer"></div>
+  <button class="btn btn-primary mt-auto" onclick="goTo('s-ide2')" style="margin-top:1rem">Choose top ideas →</button>
+</div>
+
+<div id="s-ide2" class="screen">
+  <div class="topbar"><span class="step-label">Step 3 of 5 — Ideate</span></div>
+  <div class="progress-track"><div class="progress-fill" style="width:68%"></div></div>
+  <h2 class="q">Top 2 ideas choose pannunga</h2>
+  <p class="sub">Select the ones you genuinely feel you can act on.</p>
+  <div id="idea-choices"></div>
+  <div class="spacer"></div>
+  <button class="btn btn-primary mt-auto" onclick="goStep('s-pro1',4)" style="margin-top:1rem">Step 4: Prototype →</button>
+</div>
+
+<div id="s-pro1" class="screen">
+  <div class="topbar"><span class="step-label">Step 4 of 5 — Prototype</span><span class="badge badge-amber">Small action try pannu</span></div>
+  <div class="progress-track"><div class="progress-fill" style="width:76%"></div></div>
+  <h2 class="q">Next 3 days la enna try panna pora?</h2>
+  <p class="sub">Keep it small and specific — realistic beats ambitious.</p>
+  <div class="card">
+    <p class="sub" style="margin-bottom:.375rem;font-weight:500;color:var(--color-text-primary)">What will you do?</p>
+    <input type="text" id="pro-what" placeholder="Ex: 30-min focused study..." style="margin-bottom:.875rem">
+    <p class="sub" style="margin-bottom:.375rem;font-weight:500;color:var(--color-text-primary)">When exactly?</p>
+    <input type="text" id="pro-when" placeholder="Ex: 8pm every night..." style="margin-bottom:.875rem">
+    <p class="sub" style="margin-bottom:.375rem;font-weight:500;color:var(--color-text-primary)">How will you do it?</p>
+    <input type="text" id="pro-how" placeholder="Ex: Phone in another room...">
+  </div>
+  <div class="spacer"></div>
+  <button class="btn btn-primary mt-auto" onclick="makeChecklist()" style="margin-top:1rem">Create my 3-day checklist →</button>
+</div>
+
+<div id="s-pro2" class="screen">
+  <div class="topbar"><span class="step-label">Step 4 complete</span></div>
+  <div class="progress-track"><div class="progress-fill" style="width:80%"></div></div>
+  <h2 class="q">Un 3-day action plan</h2>
+  <div class="card" id="checklist-card"></div>
+  <p class="sub mt1" style="font-size:12px">Idha follow pannitu, 3 days later test pannuvoam.</p>
+  <div class="spacer"></div>
+  <button class="btn btn-primary mt-auto" onclick="goStep('s-test1',5)" style="margin-top:1rem">Step 5: Test →</button>
+</div>
+
+<div id="s-test1" class="screen">
+  <div class="topbar"><span class="step-label">Step 5 of 5 — Test</span><span class="badge badge-teal">Check pannu</span></div>
+  <div class="progress-track"><div class="progress-fill" style="width:86%"></div></div>
+  <h2 class="q">Idhu work aacha?</h2>
+  <p class="sub">Honest ah sollunga — this helps you improve.</p>
+  <button class="choice-btn" id="tc-yes" onclick="selectTest('yes')">Yes, it worked well</button>
+  <button class="choice-btn" id="tc-bit" onclick="selectTest('bit')">Konjam — partially worked</button>
+  <button class="choice-btn" id="tc-no" onclick="selectTest('no')">Illa — didn't work</button>
+  <div class="spacer"></div>
+  <button class="btn btn-primary mt-auto" onclick="goTo('s-test2')" style="margin-top:1rem">Next →</button>
+</div>
+
+<div id="s-test2" class="screen">
+  <div class="topbar"><span class="step-label">Step 5 of 5 — Test</span></div>
+  <div class="progress-track"><div class="progress-fill" style="width:92%"></div></div>
+  <h2 class="q">Enna learn pannina?</h2>
+  <p class="sub">Even failure teaches something valuable — write it.</p>
+  <textarea id="test-learn" placeholder="What did you discover about yourself or your plan?"></textarea>
+  <div class="spacer"></div>
+  <button class="btn btn-primary mt-auto" onclick="goTo('s-test3')" style="margin-top:1rem">Next →</button>
+</div>
+
+<div id="s-test3" class="screen">
+  <div class="topbar"><span class="step-label">Step 5 complete</span></div>
+  <div class="progress-track"><div class="progress-fill" style="width:98%"></div></div>
+  <h2 class="q">What's your next move?</h2>
+  <button class="choice-btn" id="nxt-continue" onclick="selectNext('continue')">Continue — same plan, keep going</button>
+  <button class="choice-btn" id="nxt-improve" onclick="selectNext('improve')">Improve — tweak and retry</button>
+  <button class="choice-btn" id="nxt-new" onclick="selectNext('new')">Try new — different approach</button>
+  <div class="spacer"></div>
+  <button class="btn btn-primary mt-auto" onclick="showReport()" style="margin-top:1rem">See my life design report →</button>
+</div>
+
+<div id="s-report" class="screen">
+  <div class="topbar"><span class="step-label">Journey complete!</span><span class="badge badge-teal">Action Taker!</span></div>
+  <div class="progress-track"><div class="progress-fill" style="width:100%"></div></div>
+  <h2 class="q" style="font-size:16px;margin-bottom:1rem">Un Life Design Report</h2>
+  <div class="card">
+    <div class="report-section"><div class="report-key">Problem</div><div class="report-val" id="rpt-prob">—</div></div>
+    <div style="height:.5rem"></div>
+    <div class="report-section"><div class="report-key">Root cause</div><div class="report-val" id="rpt-why">—</div></div>
+    <div style="height:.5rem"></div>
+    <div class="report-section"><div class="report-key">Action plan</div><div class="report-val" id="rpt-action">—</div></div>
+    <div style="height:.5rem"></div>
+    <div class="report-section"><div class="report-key">What I learned</div><div class="report-val" id="rpt-learn">—</div></div>
+    <div style="height:.5rem"></div>
+    <div class="report-section"><div class="report-key">Next step</div><div class="report-val" id="rpt-next">—</div></div>
+  </div>
+  <div class="btn-row mt1">
+    <button class="btn btn-secondary" onclick="goTo('s-landing')" style="flex:1">Restart journey</button>
+    <button class="btn btn-primary" style="flex:1" onclick="sendPrompt('Generate a motivational summary of my SACS RYLA life design journey and suggest next steps for my personal growth plan')">Share report ↗</button>
+  </div>
+</div>
+
+</div>
+</div>
+
+<script>
+var state={name:'',college:'',happy:'',stress:'',fear:'',problem:'',why1:'',why2:'',why3:'',ideas:[],topIdeas:[],what:'',when:'',how:'',testResult:'',learned:'',nextMove:'',completedSteps:0};
+
+function goTo(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function goStep(id,stepNum){
+  state.completedSteps=Math.max(state.completedSteps,stepNum-1);
+  updateDash();
+  goTo(id);
+}
+
+function updateDash(){
+  var names=['','Self Explorer','Problem Finder','Idea Maker','Planner','Action Taker'];
+  var pct=[0,34,54,68,80,100];
+  document.getElementById('dash-progress').style.width=pct[state.completedSteps]+'%';
+  if(state.name) document.getElementById('dash-name').textContent='Hey, '+state.name+'!';
+  document.getElementById('dash-badge').textContent=names[state.completedSteps]||'Self Explorer';
+  var icons=['✅','✅','✅','✅','✅'];
+  for(var i=1;i<=5;i++) document.getElementById('ds'+i).textContent=i<=state.completedSteps?'✅':'⏳';
+}
+
+function saveLogin(){
+  state.name=document.getElementById('inp-name').value||'Friend';
+  state.college=document.getElementById('inp-college').value||'Your college';
+  updateDash();
+  goTo('s-dashboard');
+}
+
+function continueJourney(){
+  var screens=['s-emp1','s-emp1','s-def1','s-ide1','s-pro1','s-test1'];
+  goTo(screens[state.completedSteps]||'s-emp1');
+}
+
+function toggleFeel(btn){btn.classList.toggle('selected')}
+
+function empSummary(){
+  var happy=document.getElementById('emp-happy').value;
+  var sel=[];
+  document.querySelectorAll('#s-emp1 .feeling-btn.selected').forEach(b=>sel.push(b.textContent));
+  state.happy=sel.join(', ')||happy||'Not specified';
+  state.stress=getStress();
+  state.fear=getFear();
+  document.getElementById('sum-happy').textContent=state.happy;
+  document.getElementById('sum-stress').textContent=state.stress;
+  document.getElementById('sum-fear').textContent=state.fear;
+  state.completedSteps=Math.max(state.completedSteps,1);
+  updateDash();
+  goTo('s-emp4');
+}
+
+function getStress(){
+  var v=document.getElementById('emp-stress').value;
+  var sel=[];
+  document.querySelectorAll('#s-emp2 .feeling-btn.selected').forEach(b=>sel.push(b.textContent));
+  return sel.join(', ')||v||'Not specified';
+}
+
+function getFear(){
+  var v=document.getElementById('emp-fear').value;
+  var sel=[];
+  document.querySelectorAll('#s-emp3 .feeling-btn.selected').forEach(b=>sel.push(b.textContent));
+  return sel.join(', ')||v||'Not specified';
+}
+
+function defineStatement(){
+  state.problem=document.getElementById('def-p0').value||'My biggest challenge';
+  state.why1=document.getElementById('def-w1').value||'unclear priorities';
+  state.why2=document.getElementById('def-w2').value||'no structured plan';
+  state.why3=document.getElementById('def-w3').value||'lack of self-awareness';
+  var stmt=state.why3||state.why2||state.why1||state.problem;
+  state.rootCause=stmt;
+  document.getElementById('def-statement').textContent=stmt;
+  state.completedSteps=Math.max(state.completedSteps,2);
+  updateDash();
+  goTo('s-def3');
+}
+
+var ideas=[];
+function addIdea(){
+  var inp=document.getElementById('idea-inp');
+  if(!inp.value.trim()) return;
+  ideas.push(inp.value.trim());
+  renderChips();
+  inp.value='';
+}
+document.addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&document.getElementById('idea-inp')===document.activeElement) addIdea();
+});
+function renderChips(){
+  var c=document.getElementById('idea-chips');
+  c.innerHTML='';
+  ideas.forEach(function(idea,i){
+    var chip=document.createElement('span');
+    chip.className='idea-chip';
+    chip.innerHTML=idea+'<span class="del" onclick="removeIdea('+i+')">×</span>';
+    c.appendChild(chip);
+  });
+}
+function removeIdea(i){ideas.splice(i,1);renderChips()}
+
+var selectedIdeas=[];
+function goTo_ide2(){
+  var container=document.getElementById('idea-choices');
+  container.innerHTML='';
+  var list=ideas.length?ideas:['Study with a friend','Break tasks into 25-min blocks','Turn off notifications'];
+  state.ideas=list;
+  list.forEach(function(idea,i){
+    var btn=document.createElement('button');
+    btn.className='choice-btn';
+    btn.textContent=idea;
+    btn.onclick=function(){
+      if(this.classList.contains('selected')){this.classList.remove('selected');selectedIdeas=selectedIdeas.filter(x=>x!==idea);}
+      else if(selectedIdeas.length<2){this.classList.add('selected');selectedIdeas.push(idea);}
+    };
+    container.appendChild(btn);
+  });
+  goTo('s-ide2');
+}
+
+function makeChecklist(){
+  state.what=document.getElementById('pro-what').value||'Work on my goal';
+  state.when=document.getElementById('pro-when').value||'Every evening';
+  state.how=document.getElementById('pro-how').value||'Step by step';
+  state.completedSteps=Math.max(state.completedSteps,4);
+  updateDash();
+  var card=document.getElementById('checklist-card');
+  card.innerHTML='';
+  ['Day 1','Day 2','Day 3'].forEach(function(day){
+    var item=document.createElement('div');
+    item.className='check-item';
+    item.innerHTML='<div class="checkbox" onclick="toggleCheck(this)"><div class="check-tick"></div></div><div class="check-text"><strong>'+day+'</strong> — '+state.what+' ('+state.when+')</div>';
+    card.appendChild(item);
+  });
+  goTo('s-pro2');
+}
+
+function toggleCheck(el){el.classList.toggle('checked')}
+
+var testChoice='';
+function selectTest(val){
+  testChoice=val;
+  ['yes','bit','no'].forEach(k=>document.getElementById('tc-'+k).classList.remove('selected'));
+  document.getElementById('tc-'+val).classList.add('selected');
+}
+
+var nextChoice='';
+function selectNext(val){
+  nextChoice=val;
+  ['continue','improve','new'].forEach(k=>document.getElementById('nxt-'+k).classList.remove('selected'));
+  document.getElementById('nxt-'+val).classList.add('selected');
+}
+
+function showReport(){
+  state.learned=document.getElementById('test-learn').value||'I learned something about myself.';
+  var nextMap={continue:'Keep the same plan going',improve:'Tweak the plan and retry',new:'Try a completely different approach','':"Continue exploring"};
+  var testMap={yes:'Worked well',bit:'Partially worked',no:"Didn't work this time",'':"Tested"};
+  state.completedSteps=5;
+  updateDash();
+  document.getElementById('rpt-prob').textContent=state.problem||'My biggest challenge';
+  document.getElementById('rpt-why').textContent=state.rootCause||state.why1||'Lack of structured approach';
+  document.getElementById('rpt-action').textContent=(state.what?state.what+' — ':'')+state.when;
+  document.getElementById('rpt-learn').textContent=state.learned;
+  document.getElementById('rpt-next').textContent=nextMap[nextChoice]+' (Test result: '+testMap[testChoice]+')';
+  goTo('s-report');
+}
+
+var origIde2=null;
+var _origGoTo=goTo;
+function goTo(id){
+  if(id==='s-ide2'){goTo_ide2();return;}
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  var el=document.getElementById(id);
+  if(el) el.classList.add('active');
+}
+</script>
